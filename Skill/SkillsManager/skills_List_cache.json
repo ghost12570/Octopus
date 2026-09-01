@@ -1,0 +1,95 @@
+{
+  "_meta": {
+    "last_updated_timestamp": 1788278541.9709454,
+    "last_updated_datetime": "2026-09-02 00:02:21",
+    "total_skills_count": 17,
+    "description": "Octopus 技能池自动缓存文件，大模型可直接阅读 skills 列表了解当前系统具备哪些能力。"
+  },
+  "skills": [
+    {
+      "name": "AurixHexAnalyzer",
+      "description": "专为 Infineon AURIX TC3xx 系列芯片打造的 UCB 区域配置分析技能，支持 HEX/SREC 文件数据提取、深度译码、自动化校验并生成专业分析报告。",
+      "path": "Skill/AurixHexAnalyzer/SKILL.md"
+    },
+    {
+      "name": "CalendarInspector",
+      "description": "本地 Outlook 日程及会议检查工具，支持查询今天、明天、昨天或指定日期的会议，获取会议主题、时间、地点、组织者以及 Teams/Webex/Zoom 的加入会议链接。触发词：今天有会议不、明天有会吗、查一下日程、看看我的会议、会议、日程、Outlook日历。",
+      "path": "Skill/CalendarInspector/SKILL.md"
+    },
+    {
+      "name": "CDiskCleaner",
+      "description": "Windows C 盘空间扫描与清理建议。当用户说\"磁盘满了\"、\"空间不足\"、\"清理C盘\"、\"扫描磁盘占用\"、\"哪些可以删\"、\"释放空间\"时触发。只负责扫描分析并输出清理建议报告，默认不执行任何删除操作，删除需用户明确授权。",
+      "path": "Skill/CDiskCleaner/SKILL.md"
+    },
+    {
+      "name": "CodeCommit",
+      "description": "提交代码到Git，自动bump版本号、规范commit message、安全检查并推送。触发词：提交代码、commit、push、推代码、升版本、git提交。",
+      "path": "Skill/CodeCommit/SKILL.md"
+    },
+    {
+      "name": "CodeCompile",
+      "description": "该SKILL用于执行项目代码编译功能。当用户提到\"编译\"、\"build\"、\"Build.bat\"、\"编译BL/BM/APP\"、\"编译TAIJI\"、\"编译Seres\"、\"编译TC37X/TC38X/TC39X\"、\"CUBAS\"、\"VECTOR\"、\"跑一下编译\"、\"build一下\"等关键词时触发。描述了各项目的编译指令、参数说明、执行规范和禁令。",
+      "path": "Skill/CodeCompile/SKILL.md"
+    },
+    {
+      "name": "cubas_timesync_workflow",
+      "description": "Extract AUTOSAR StbM / CanTSyn TimeSync parameters from requirement documents (PDF/Word/email) into an Excel, then (as a separate action) apply the confirmed parameters into an ECUC ARXML. Use when the user mentions timesync, stbm, cantsyn, 时间同步, time sync, can 时间同步, 时基管理, time base, StbM 参数提取, TimeSync 需求.",
+      "path": "Skill/cubas_timesync_workflow/SKILL.md"
+    },
+    {
+      "name": "EasyEDAScript",
+      "description": "嘉立创EDA (EasyEDA) API开发与智能原理图连接工作流指南。支持基于JavaScript的原生API绘图/PCB布局与参数批处理，以及配合“原理图区域网络自动连接插件(jlc-schematic-region)”完成电路设计方案输出与JSON网络自动连接。",
+      "path": "Skill/EasyEDAScript/SKILL.md"
+    },
+    {
+      "name": "GerritInspector",
+      "description": "免克隆极速查看Gerrit平台任意提交的代码级Diff，通过SSH Ref Fetch秒级拉取变更。触发词：gerrit代码、查看提交、gerrit diff、gerrit change、分析gerrit。",
+      "path": "Skill/GerritInspector/SKILL.md"
+    },
+    {
+      "name": "GGUFHeaderParser",
+      "description": "用于解析 LLM GGUF 模型的头部数据（元数据）。当用户提供 .gguf 文件路径并需要解析头部、获取模型参数或汇总信息时使用。",
+      "path": "Skill/GGUFHeaderParser/SKILL.md"
+    },
+    {
+      "name": "MarkItDown",
+      "description": "将PDF、Word、Excel、PPT、HTML等文档转换为Markdown文本，基于微软MarkItDown工具。支持PDF页码裁剪范围转换。触发词：文档转markdown、pdf转md、word转md、markitdown、convert doc。",
+      "path": "Skill/MarkItDown/SKILL.md"
+    },
+    {
+      "name": "RoleCreator",
+      "description": "为Octopus创建系统角色(System Prompt)，生成.md角色文件到System目录，可用/role命令切换。触发词：创建角色、新建role、create role、角色创建。",
+      "path": "Skill/RoleCreator/SKILL.md"
+    },
+    {
+      "name": "SkillCreator",
+      "description": "当用户想要在 Octopus 中新建、开发、优化或添加一个技能（Skill）时触发，协助快速创建符合规范的 Skill。",
+      "path": "Skill/SkillCreator/SKILL.md"
+    },
+    {
+      "name": "SkillGenerator",
+      "description": "SkillGenerator 技能",
+      "path": "Skill/SkillGenerator/SKILL.md"
+    },
+    {
+      "name": "SourceFileClassify",
+      "description": "该SKILL用于执行对C代码的模块进行分类，描述了分类脚本执行时的指导和禁令",
+      "path": "Skill/SourceFileClassify/SKILL.md"
+    },
+    {
+      "name": "TextFileMerger",
+      "description": "将指定目录下的文本文件递归合并为一个 Markdown 文件（带边界标识与 Gitignore 样式的过滤，默认生成在目标目录根目录下），并支持从合并后的 Markdown 文件中一键完整还原原始目录结构。",
+      "path": "Skill/TextFileMerger/SKILL.md"
+    },
+    {
+      "name": "TokenCalculator",
+      "description": "计算本地文本文档的Token数量，基于tiktoken(cl100k_base/GPT-4)，方便评估大模型上下文消耗。触发词：计算token、token数量、token计算、token count。",
+      "path": "Skill/TokenCalculator/SKILL.md"
+    },
+    {
+      "name": "WeeklyReportEmail",
+      "description": "将用户的周报Excel内容总结并精简格式化为正式的邮件正文，输出为同目录下的Markdown文件。当用户提供周报Excel路径要求\"写周报\"或\"生成周报邮件\"时使用。",
+      "path": "Skill/WeeklyReportEmail/SKILL.md"
+    }
+  ]
+}

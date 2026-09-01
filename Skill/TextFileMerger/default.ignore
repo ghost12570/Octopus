@@ -1,0 +1,144 @@
+# Default ignore file for TextFileMerger
+# Support standard wildcard matches (like .gitignore)
+
+# ==========================================
+# 1. Virtual Environments & Dependencies
+# ==========================================
+.venv/
+venv/
+env/
+**/site-packages/**
+node_modules/
+*.egg-info/
+.eggs/
+
+# ==========================================
+# 2. Build & Packaging Outputs
+# ==========================================
+build/
+dist/
+Temp/
+**/build/**
+**/dist/**
+**/Temp/**
+*.spec
+*.exe
+*.dll
+*.pdb
+*.so
+*.dylib
+*.class
+*.pyc
+*.pyo
+*.pyd
+
+# ==========================================
+# 3. Debug Logs, Local Data & Backups
+# ==========================================
+debug/
+data/
+data_test/
+**/debug/**
+**/data/**
+**/data_test/**
+*.log
+*.json
+*.bak
+*.recovered_bak_*
+*.scaled_bak_*
+*.json.bak
+*.db
+*.sqlite
+*.tmp
+*.temp
+
+# ==========================================
+# 4. Cache, Git & IDE Metadata
+# ==========================================
+.git/
+.claude/
+.pytest_cache/
+__pycache__/
+.vscode/
+.idea/
+**/.git/**
+**/.claude/**
+**/.pytest_cache/**
+**/__pycache__/**
+**/.vscode/**
+**/.idea/**
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# ==========================================
+# 5. Multimedia Assets & Large Documents
+# ==========================================
+plans/
+logo/
+**/plans/**
+**/logo/**
+*.png
+*.ico
+*.svg
+*.jpg
+*.jpeg
+*.gif
+*.pdf
+*.docx
+*.doc
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+*_merged.md
+
+# ==========================================
+# 6. Maintenance & Local Scripts (Optional custom overrides)
+# ==========================================
+fix_stats_recorder.py
+restore_all_stats.py
+scale_stats.py
+update_glm.py
+build.bat
+.gitignore
+
+# ==========================================
+# 7. Sensitive Credentials (Security First)
+# ==========================================
+*.pem
+*.key
+*.pub
+*.cert
+.env
+.env.*
+
+# ==========================================
+# 8. Octopus Gitignored Items (Imported)
+# ==========================================
+*.py[cod]
+*$py.class
+ENV/
+*.swp
+*.swo
+history/
+log/*.log
+!log/.gitkeep
+bin/
+*.rar
+*.zip
+*.7z
+*.tar.gz
+screenshots/
+tmp/
+a.txt
+b.txt
+*.bkp
+*.dtmp
+._*
+test.py
+test_embedding.py
+.tsignore
+agent_test_sandbox.txt
+test_agent_file.txt
+test_file.txt

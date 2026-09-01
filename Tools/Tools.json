@@ -1,0 +1,971 @@
+{
+    "TOOLS": [
+        {
+            "type": "function",
+            "function": {
+                "name": "create_file",
+                "description": "创建新文件并写入内容(覆盖语义)。若父目录不存在会自动创建。适合首次生成脚本/配置/文档等文件。注意: 不会做\"文件已存在\"提示,直接覆盖。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {
+                            "type": "string",
+                            "description": "要创建的文件绝对路径或相对路径。建议用绝对路径以避免歧义。"
+                        },
+                        "content": {
+                            "type": "string",
+                            "description": "要写入文件的完整内容(UTF-8)。"
+                        }
+                    },
+                    "required": ["path", "content"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "read_file",
+                "description": "读取本地文本文件全部内容,或按 1-based 闭区间的行范围切片。文件必须为 UTF-8 编码。返回 strip 后的纯文本(无行号)。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {
+                            "type": "string",
+                            "description": "目标文件绝对或相对路径。"
+                        },
+                        "line_range": {
+                            "type": "array",
+                            "description": "可选行范围 [start, end],1-based 闭区间。例如 [1, 50] 表示读取第 1-50 行。不传则读全文。",
+                            "items": {
+                                "type": "integer"
+                            },
+                            "minItems": 2,
+                            "maxItems": 2
+                        }
+                    },
+                    "required": ["path"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "edit_file",
+                "description": "对单个文件做一次精确编辑。两种模式: replace=用 old_str 替换为 new_str(要求 old_str 全文唯一匹配); insert=在 anchor_str 之后插入 new_str(要求 anchor_str 唯一匹配)。比整文件 create_file 覆盖更安全。批量多处编辑请用 multi_edit_file。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {
+                            "type": "string",
+                            "description": "目标文件路径,必须已存在且为 UTF-8 文本文件。"
+                        },
+                        "mode": {
+                            "type": "string",
+                            "enum": ["replace", "insert"],
+                            "description": "编辑模式: replace=替换; insert=在锚点后插入。"
+                        },
+                        "new_str": {
+                            "type": "string",
+                            "description": "替换或插入的新内容。"
+                        },
+                        "old_str": {
+                            "type": "string",
+                            "description": "replace 模式必填,需在文件中唯一匹配的旧字符串。"
+                        },
+                        "anchor_str": {
+                            "type": "string",
+                            "description": "insert 模式必填,需在文件中唯一匹配,新内容插到其后。"
+                        }
+                    },
+                    "required": ["path", "mode", "new_str"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "multi_edit_file",
+                "description": "对同一文件按顺序批量应用多处编辑(replace/insert),具有原子性: 任一条 edit 失败都不会写回磁盘,原文件保持不变。适合一次重构多个点,避免多次 edit_file 之间的中间态污染。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {
+                            "type": "string",
+                            "description": "目标文件路径,必须已存在且为 UTF-8 文本文件。"
+                        },
+                        "edits": {
+                            "type": "array",
+                            "description": "编辑项列表,按顺序依次应用。每项是 dict,字段: mode(replace/insert,必填), new_str(必填), old_str(replace 必填,需唯一匹配), anchor_str(insert 必填,需唯一匹配)。",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "mode": {
+                                        "type": "string",
+                                        "enum": ["replace", "insert"]
+                                    },
+                                    "new_str": {"type": "string"},
+                                    "old_str": {"type": "string"},
+                                    "anchor_str": {"type": "string"}
+                                }
+                            }
+                        }
+                    },
+                    "required": ["path", "edits"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "delete_file",
+                "description": "安全删除文件(默认禁止删目录,需显式 allow_dir=true)。先做存在性 + 危险路径校验(系统关键目录被拒),若 send2trash 可用则移入回收站,否则永久删除。ask_confirmation=true 时会要求用户在控制台二次确认。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {
+                            "type": "string",
+                            "description": "要删除的文件或目录绝对路径。"
+                        },
+                        "ask_confirmation": {
+                            "type": "boolean",
+                            "description": "是否在删除前要求用户在控制台确认。默认 true;自动化脚本可设为 false。",
+                            "default": true
+                        },
+                        "allow_dir": {
+                            "type": "boolean",
+                            "description": "是否允许删除目录(及其所有内容)。默认 false,只允许删文件。",
+                            "default": false
+                        },
+                        "dry_run": {
+                            "type": "boolean",
+                            "description": "若为 true,只做存在性/危险路径校验,不实际删除。默认 false。",
+                            "default": false
+                        }
+                    },
+                    "required": ["path"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "rename_file",
+                "description": "在同一目录下重命名文件。new_name 可带或不带扩展名,不带时自动沿用原文件扩展名;若 new_name 含路径分隔符,只取最后一段作为新文件名(目标目录不变)。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {
+                            "type": "string",
+                            "description": "被重命名文件的当前绝对或相对路径。"
+                        },
+                        "new_name": {
+                            "type": "string",
+                            "description": "新文件名(可带扩展名,也可只给 stem;若带路径分隔符则取最后一段)。"
+                        }
+                    },
+                    "required": ["path", "new_name"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "list_dir",
+                "description": "列出目录内容。两种模式: flat(默认)只列本层; tree 递归展开带缩进树形结构(深度受 max_depth 限制)。同时返回人眼/LLM 可读的 text 视图与结构化 entries 列表(便于程序解析)。show_hidden 控制是否包含 . 开头的条目。注意: 返回的是 dict(经 MainToolCall 序列化为 JSON 字符串给 LLM),不是普通文本。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {
+                            "type": "string",
+                            "description": "目标目录路径,默认当前工作目录 \".\"。",
+                            "default": "."
+                        },
+                        "mode": {
+                            "type": "string",
+                            "enum": ["flat", "tree"],
+                            "description": "flat=仅本层; tree=递归树形。默认 flat。",
+                            "default": "flat"
+                        },
+                        "max_depth": {
+                            "type": "integer",
+                            "description": "tree 模式下的最大递归深度(根目录为第 1 层)。默认 3。",
+                            "default": 3
+                        },
+                        "max_entries": {
+                            "type": "integer",
+                            "description": "单次返回的最大条目数,超出后 truncated=true 截断。默认 2000。",
+                            "default": 2000
+                        },
+                        "show_hidden": {
+                            "type": "boolean",
+                            "description": "是否包含以 . 开头的隐藏条目。默认 true。",
+                            "default": true
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "run_bash_command",
+                "description": "在子进程中执行一条 shell 命令并返回结构化结果(success/returncode/stdout/stderr/execution_status/log_path 等)。默认 60s 超时(上限 120s),完整输出实时落盘到 log/bash_*.log。注意: 危险命令模式(如 rm -rf /, mkfs, dd if=, fork 炸弹, format C:)被默认拒绝;长驻服务(uvicorn/flask 等)未做后台化脱钩时会被预先告警而非真执行,避免永久阻塞。env 会与当前进程环境合并(但 PATH/PATHEXT/COMSPEC/SHELL/LD_PRELOAD 等被禁)。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "command": {
+                            "type": "string",
+                            "description": "要执行的 shell 命令字符串,最大 2000 字符。"
+                        },
+                        "timeout": {
+                            "type": "integer",
+                            "description": "超时秒数,默认 60,上限 120(超过自动夹到 120)。",
+                            "default": 60
+                        },
+                        "cwd": {
+                            "type": "string",
+                            "description": "工作目录,默认继承当前进程工作目录。"
+                        },
+                        "env": {
+                            "type": "object",
+                            "description": "追加/覆盖的环境变量(key 必须是合法的标识符)。"
+                        }
+                    },
+                    "required": ["command"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "grep_search",
+                "description": "在指定路径下用正则搜索匹配的行,返回 file/line/content 三元组列表。优先用项目自带的 bin/rg(ripgrep),无 rg 时回退纯 Python 实现(无任何外部依赖)。ignore_case 控制是否大小写不敏感;max_results 限制最大返回条数防止撑爆上下文。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "pattern": {
+                            "type": "string",
+                            "description": "正则表达式模式(ripgrep/Python re 语法)。"
+                        },
+                        "path": {
+                            "type": "string",
+                            "description": "搜索的文件或目录路径,默认当前目录 \".\"。",
+                            "default": "."
+                        },
+                        "ignore_case": {
+                            "type": "boolean",
+                            "description": "是否忽略大小写。默认 false。",
+                            "default": false
+                        },
+                        "max_results": {
+                            "type": "integer",
+                            "description": "最多返回多少条匹配结果,默认 200。",
+                            "default": 200
+                        }
+                    },
+                    "required": ["pattern"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "glob_search",
+                "description": "按文件名通配符模式查找文件(glob 风格,例如 *.py、**/*.log)。recursive=true 时未带 ** 的 pattern 会被自动补成 **/pattern。返回匹配到的文件绝对路径列表(只含文件,不含目录)。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "pattern": {
+                            "type": "string",
+                            "description": "glob 模式,例如 \"*.py\"、\"src/**/*.json\"。"
+                        },
+                        "path": {
+                            "type": "string",
+                            "description": "起始搜索目录,默认当前目录 \".\"。",
+                            "default": "."
+                        },
+                        "recursive": {
+                            "type": "boolean",
+                            "description": "是否递归到子目录(当 pattern 未自带 ** 时生效)。默认 true。",
+                            "default": true
+                        },
+                        "max_results": {
+                            "type": "integer",
+                            "description": "最多返回多少个文件路径,默认 500。",
+                            "default": 500
+                        }
+                    },
+                    "required": ["pattern"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "todo_write",
+                "description": "整体更新当前会话的任务清单(覆盖式写入,不是增量)。每个 todo 含 content(必填,任务描述)、status(pending/in_progress/completed,默认 pending)、activeForm(可选,进行时态的简短描述)。在动手前先规划任务列表,每完成一步更新状态,有助于把控长任务的进度。注意是会话内清单,跨会话不保留;需要长期记忆请用 memory_store。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "todos": {
+                            "type": "array",
+                            "description": "完整的任务列表(覆盖式)。每项: {content: str, status: pending|in_progress|completed, activeForm?: str}。",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "content": {"type": "string"},
+                                    "status": {
+                                        "type": "string",
+                                        "enum": ["pending", "in_progress", "completed"]
+                                    },
+                                    "activeForm": {"type": "string"}
+                                },
+                                "required": ["content"]
+                            }
+                        }
+                    },
+                    "required": ["todos"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "web_fetch",
+                "description": "抓取指定 URL 的页面内容,转为纯文本返回(剥离 script/style,块级标签补换行)。仅用标准库实现(urllib + html.parser),无第三方依赖。自动处理 HTTP 头声明的编码,并回退 UTF-8/GBK/GB18030。单次抓取最大 2MB / 20000 字符,超时 30s。适合直接读文章/文档/公告页等静态 HTML。与 web_search(找链接)和 browser_action(渲染 JS)互补。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "url": {
+                            "type": "string",
+                            "description": "目标 URL,必须是 http:// 或 https:// 开头。"
+                        },
+                        "prompt": {
+                            "type": "string",
+                            "description": "可选,说明抓取这段内容的目的(供上层 LLM 自行抽取信息;当前实现仅原样返回全文)。"
+                        },
+                        "use_proxy": {
+                            "type": "boolean",
+                            "description": "是否按公司 PAC 代理访问外网(内网域名仍直连)。默认 false 直连。",
+                            "default": false
+                        }
+                    },
+                    "required": ["url"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "bing_search",
+                "description": "Bing(cn.bing.com)网页搜索,返回标题+链接+摘要,无需 API key,免依赖走 curl_cffi。适合中文+通用搜索。num_results 限制返回条数(默认 10);use_proxy 走 PAC 代理访问(默认 false 直连)。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "搜索关键词。"
+                        },
+                        "num_results": {
+                            "type": "integer",
+                            "description": "返回结果条数,默认 10。",
+                            "default": 10
+                        },
+                        "language": {
+                            "type": "string",
+                            "description": "Bing 搜索语言代码,如 zh-CN / en-US,默认 \"auto\" 自动。",
+                            "default": "auto"
+                        },
+                        "proxy": {
+                            "type": "string",
+                            "description": "显式代理地址(优先于 use_proxy);不传则根据 use_proxy 决定是否走 PAC。"
+                        },
+                        "use_proxy": {
+                            "type": "boolean",
+                            "description": "是否按公司 PAC 代理访问。默认 false。",
+                            "default": false
+                        }
+                    },
+                    "required": ["query"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "github_search",
+                "description": "GitHub Code Search API 搜索源代码,支持 language:/repo:/path:/extension: 等官方搜索语法,返回 title+repo+link+snippet。需要 GITHUB_TOKEN(可通过 token= 传入,或设置 GITHUB_TOKEN 环境变量),否则会走匿名额度(60 req/h,易触发限流)。use_proxy 走 PAC 代理访问(默认 false 直连)。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "搜索表达式,例如 \"Semaphore language:python\"、\"useRef repo:facebook/react\"。"
+                        },
+                        "num_results": {
+                            "type": "integer",
+                            "description": "返回结果条数,默认 10。",
+                            "default": 10
+                        },
+                        "token": {
+                            "type": "string",
+                            "description": "GitHub Personal Access Token(空则读 GITHUB_TOKEN 环境变量)。强烈建议传 token 提升额度。"
+                        },
+                        "use_proxy": {
+                            "type": "boolean",
+                            "description": "是否走 PAC 代理访问。默认 false。",
+                            "default": false
+                        }
+                    },
+                    "required": ["query"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "ask_user_question",
+                "description": "在遇到\"必须由用户决策\"的岔路时(比如多套实现方案/无法独立判断的偏好),向用户提出结构化的多选/单选问题。每次最多 4 个问题、每题最多 4 个选项,用户可选择\"其他\"输入自定义答案。注意: 这是阻塞式交互,等用户回答后才返回;非必要不要滥用,避免打断流程。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "questions": {
+                            "type": "array",
+                            "description": "问题列表(1-4 个)。每项: {question: str(必填), header: str(≤12 字符简短标签), multiSelect: bool(默认 false), options: [{label: str, description: str}](2-4 个)}。",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "question": {"type": "string"},
+                                    "header": {"type": "string"},
+                                    "multiSelect": {"type": "boolean"},
+                                    "options": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "label": {"type": "string"},
+                                                "description": {"type": "string"}
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "minItems": 1,
+                            "maxItems": 4
+                        }
+                    },
+                    "required": ["questions"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "take_screenshot",
+                "description": "截取全屏或指定矩形区域,保存为 PNG。需要 Pillow;Windows 上用 PIL.ImageGrab(all_screens=True)支持多显示器。坐标使用操作系统屏幕坐标,多显示器可能含负值。成功后图片会被自动作为下一轮对话的视觉输入(需当前模型 capabilities.vision=true)。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "x": {
+                            "type": "integer",
+                            "description": "矩形区域左上角 X 坐标(全屏截图时省略)。"
+                        },
+                        "y": {
+                            "type": "integer",
+                            "description": "矩形区域左上角 Y 坐标(全屏截图时省略)。"
+                        },
+                        "width": {
+                            "type": "integer",
+                            "description": "矩形区域宽度(全屏截图时省略)。"
+                        },
+                        "height": {
+                            "type": "integer",
+                            "description": "矩形区域高度(全屏截图时省略)。"
+                        },
+                        "output_path": {
+                            "type": "string",
+                            "description": "保存的 PNG 绝对路径。不传则自动存到工作目录下 screenshots/screenshot_<时间戳>.png。"
+                        },
+                        "overwrite": {
+                            "type": "boolean",
+                            "description": "输出文件已存在时是否覆盖。默认 false,存在则报错。",
+                            "default": false
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "convert_document",
+                "description": "本地文档格式转换: PDF / Word(docx)/ Markdown / PowerPoint(pptx) 之间的相互转换(支持扩展别名 doc/md/ppt)。根据输入输出组合走不同后端: docling(PDF→MD)、libreoffice(Word/PPT↔PDF)、pandoc(Word↔MD、MD→PPT),后端缺失时给出明确错误。可选 overwrite=true 覆盖同名输出文件。注意: 走的是重型可选依赖(可能未安装),失败信息会指明如何安装。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "input_path": {
+                            "type": "string",
+                            "description": "源文件绝对路径,支持 .pdf / .doc / .docx / .md / .markdown / .ppt / .pptx。"
+                        },
+                        "output_format": {
+                            "type": "string",
+                            "description": "目标格式,接受 pdf / word(docx) / markdown(md) / ppt(pptx) 及其别名(忽略大小写和前导点)。"
+                        },
+                        "output_path": {
+                            "type": "string",
+                            "description": "目标文件绝对路径(可选)。不传则自动用 input_path 的 stem + 目标扩展名;若同名会追加 _converted 后缀。"
+                        },
+                        "overwrite": {
+                            "type": "boolean",
+                            "description": "目标文件已存在时是否覆盖。默认 false。",
+                            "default": false
+                        },
+                        "timeout": {
+                            "type": "integer",
+                            "description": "单次转换超时秒数,默认 300,范围 1-3600。",
+                            "default": 300
+                        }
+                    },
+                    "required": ["input_path", "output_format"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "http_request",
+                "description": "通用 HTTP / API 请求工具,与 web_fetch(抓静态 HTML)不同,本工具面向 REST API 调用。支持 GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS 方法、自定义 headers、query params、JSON/form/原始 body,返回 status/headers/body/自动解析的 json 字段。json_body 与 body 互斥(提供 json_body 时自动设置 Content-Type: application/json)。默认 30s 超时(上限 120s),最大响应 2MB / 20000 字符。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "url": {
+                            "type": "string",
+                            "description": "目标 URL,必须以 http:// 或 https:// 开头。"
+                        },
+                        "method": {
+                            "type": "string",
+                            "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+                            "description": "HTTP 方法,默认 GET。",
+                            "default": "GET"
+                        },
+                        "headers": {
+                            "type": "object",
+                            "description": "自定义请求头,值为字符串/数字/布尔,会自动 toString。"
+                        },
+                        "params": {
+                            "type": "object",
+                            "description": "URL 查询参数(会拼到 URL query string)。"
+                        },
+                        "body": {
+                            "description": "请求体原始内容,接受 str / dict(form-urlencoded)/ bytes,与 json_body 互斥。"
+                        },
+                        "json_body": {
+                            "description": "会被 JSON 序列化并自动设置 Content-Type: application/json; charset=utf-8,与 body 互斥。"
+                        },
+                        "timeout": {
+                            "type": "integer",
+                            "description": "超时秒数,默认 30,上限 120。",
+                            "default": 30
+                        },
+                        "follow_redirects": {
+                            "type": "boolean",
+                            "description": "是否自动跟随 3xx 重定向。默认 true。",
+                            "default": true
+                        }
+                    },
+                    "required": ["url"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "python_exec",
+                "description": "在独立子进程中执行一段 Python 代码,捕获 stdout/stderr/returncode,适合数值计算、数据处理、快速验证逻辑。比 run_bash_command 写 python -c 更稳(临时文件执行,避免 Windows 上的引号/换行问题)。默认 30s 超时(上限 120s),stdout/stderr 各截断到 10000 字符。cwd 不传则默认在当前会话工作目录。stdin 可预先填充。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "code": {
+                            "type": "string",
+                            "description": "要执行的完整 Python 源码(UTF-8),最大 50000 字符。"
+                        },
+                        "cwd": {
+                            "type": "string",
+                            "description": "执行工作目录,默认用户当前工作目录。"
+                        },
+                        "timeout": {
+                            "type": "integer",
+                            "description": "超时秒数,默认 30,上限 120。",
+                            "default": 30
+                        },
+                        "stdin": {
+                            "type": "string",
+                            "description": "传给子进程的标准输入内容。默认空。"
+                        }
+                    },
+                    "required": ["code"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "apply_patch",
+                "description": "接收 unified diff 文本并应用到工作区文件,适合 Agent 一次改多个文件位点。比多次 edit_file 更高效,比整文件 create_file 覆盖更安全。优先调用系统 patch -p1(若可用),不可用时回退到自带的简易 unified-diff 解析器(纯 Python,只支持修改已存在文件,不支持新增/删除文件)。dry_run=true 时只校验不写盘。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "patch": {
+                            "type": "string",
+                            "description": "unified diff 文本(必须含 --- / +++ 文件头和 @@ hunk),最大 500000 字符。"
+                        },
+                        "cwd": {
+                            "type": "string",
+                            "description": "patch 应用的工作目录(根目录),默认 \".\"。"
+                        },
+                        "dry_run": {
+                            "type": "boolean",
+                            "description": "若为 true,只校验 patch 是否能干净应用,不实际写盘。默认 false。",
+                            "default": false
+                        }
+                    },
+                    "required": ["patch"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "memory_store",
+                "description": "跨会话持久记忆(把关键事实/用户偏好/项目约定写到 JSON 文件),与 todo_write(会话内任务)互补: 重启进程后仍保留。CRUD 风格: action ∈ add / get / search / list / delete / update;可按 namespace 隔离(默认 \"default\");支持 tags 标签 + 关键词全文搜索。单 namespace 上限 500 条、单条 content 上限 8000 字符。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": ["add", "get", "search", "list", "delete", "update"],
+                            "description": "操作类型: add(新增) / get(按 id 取一条) / search(关键词+标签搜索) / list(列出最近 limit 条) / delete(按 id 删) / update(按 id 更新内容/标签)。"
+                        },
+                        "content": {
+                            "type": "string",
+                            "description": "记忆正文。add/update 时必填,最大 8000 字符。"
+                        },
+                        "memory_id": {
+                            "type": "string",
+                            "description": "记忆条目 ID(由 add 时自动生成)。get/update/delete 时必填。"
+                        },
+                        "query": {
+                            "type": "string",
+                            "description": "search 时的搜索关键词(也可写在 content 字段)。"
+                        },
+                        "tags": {
+                            "type": "array",
+                            "description": "标签列表(用于检索和分类)。",
+                            "items": {"type": "string"}
+                        },
+                        "namespace": {
+                            "type": "string",
+                            "description": "命名空间(用于隔离不同主题/项目的记忆),默认 \"default\"。",
+                            "default": "default"
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": "list/search 时返回的最大条数,默认 20,上限 100。",
+                            "default": 20
+                        }
+                    },
+                    "required": ["action"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "process_manage",
+                "description": "后台进程管理(异步执行长任务): start 启动并返回 process_id;list 列出已知进程;status 查看进程状态+stdout/stderr 尾部;await 等待进程结束(可指定超时秒数,或等到 stdout 匹配 pattern);kill 终止进程。完整日志落到 tmp/bg_processes/<id>.{stdout,stderr}.log。适合 npm run dev / 训练任务 / dev server 这类不适合用 run_bash_command 同步等待的场景。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": ["start", "list", "status", "await", "kill"],
+                            "description": "操作类型: start(启动) / list(列出) / status(查看) / await(等待结束) / kill(终止)。"
+                        },
+                        "command": {
+                            "type": "string",
+                            "description": "start 时必填,shell 命令字符串。"
+                        },
+                        "process_id": {
+                            "type": "string",
+                            "description": "status/await/kill 时必填,start 返回的 ID。"
+                        },
+                        "cwd": {
+                            "type": "string",
+                            "description": "start 时的工作目录,默认当前用户工作目录。"
+                        },
+                        "timeout": {
+                            "type": "integer",
+                            "description": "await 时等待的最大秒数(向后兼容字段,实际用 wait_seconds),默认 0。"
+                        },
+                        "wait_seconds": {
+                            "type": "number",
+                            "description": "await 时等待的最大秒数,范围 0.5-600,默认 30。"
+                        },
+                        "pattern": {
+                            "type": "string",
+                            "description": "await 时可选: 一旦 stdout/stderr 末尾匹配到该子串就提前返回(常用于\"等服务起来\")。"
+                        }
+                    },
+                    "required": ["action"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "pdf_extract",
+                "description": "从本地 PDF 抽取正文+元数据(不生成新文件,与 convert_document 互补)。优先 PyMuPDF(fitz),失败回退 pypdf,都没有则返回安装指引。支持按页范围抽取,page_from/page_to 是 1-based 闭区间,text 总长超过 30000 字符会自动截断。返回结果含 engine / pages / title / author 等元信息。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {
+                            "type": "string",
+                            "description": "PDF 文件绝对或相对路径。"
+                        },
+                        "page_from": {
+                            "type": "integer",
+                            "description": "起始页(1-based,闭区间),默认 1。",
+                            "default": 1
+                        },
+                        "page_to": {
+                            "type": "integer",
+                            "description": "结束页(1-based,闭区间)。不传则抽取到最后一页。"
+                        }
+                    },
+                    "required": ["path"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "spreadsheet",
+                "description": "CSV / Excel(.xlsx / .xlsm)读写工具。action: preview(预览前 N 行+表头); filter(按列等值筛选); write_cell(写入单元格,column 支持列名/Excel 字母/列号); info(返回表头+行数+列数+工作表名)。Excel 需要 openpyxl(缺失会报错);CSV 用标准库。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": ["preview", "filter", "write_cell", "info"],
+                            "description": "操作类型: preview(预览) / filter(筛选) / write_cell(写单元格) / info(取表信息)。"
+                        },
+                        "path": {
+                            "type": "string",
+                            "description": "CSV 或 Excel 文件绝对或相对路径(必须为 .csv / .xlsx / .xlsm)。"
+                        },
+                        "sheet": {
+                            "type": "string",
+                            "description": "Excel 工作表名(不传默认活动表);CSV 忽略此参数。"
+                        },
+                        "filter_column": {
+                            "type": "string",
+                            "description": "filter 时必填,要筛选的列名(必须与表头完全一致)。"
+                        },
+                        "filter_value": {
+                            "type": "string",
+                            "description": "filter 时必填,要匹配的单元格值(字符串等值比较)。"
+                        },
+                        "row": {
+                            "type": "integer",
+                            "description": "write_cell 时必填,1-based 行号(Excel 含表头;CSV 不含表头,第 1 行数据=1)。"
+                        },
+                        "column": {
+                            "type": "string",
+                            "description": "write_cell 时必填,列标识(支持列名、Excel 字母 A/B/AA、纯数字列号)。"
+                        },
+                        "value": {
+                            "description": "write_cell 时写入的单元格值(任意可序列化类型,字符串/数字/布尔等)。"
+                        },
+                        "max_rows": {
+                            "type": "integer",
+                            "description": "preview/filter 时最多返回多少行,默认 50,上限 200。",
+                            "default": 50
+                        }
+                    },
+                    "required": ["action", "path"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "browser_action",
+                "description": "Playwright 真实浏览器交互: open 打开 URL / click 点击 / type 填文本 / press 按键 / wait 等待 selector 或毫秒 / content 取渲染后纯文本 / html 取渲染后 HTML / eval 执行 JS 表达式 / screenshot 页面截图 / close 关闭浏览器会话。与 web_fetch(静态抓取)互补,可处理 JS 渲染、SPA 登录、点击等交互。首次使用需 pip install playwright && playwright install chromium。所有操作都跑在专属常驻工作线程上(线程模型安全),page 对象不跨线程。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": ["open", "click", "type", "press", "wait", "content", "html", "eval", "screenshot", "close"],
+                            "description": "操作类型。"
+                        },
+                        "url": {
+                            "type": "string",
+                            "description": "open 必填,目标 URL(http/https/file 协议)。"
+                        },
+                        "selector": {
+                            "type": "string",
+                            "description": "click/type/press/wait 时的 CSS 选择器(标识目标元素)。"
+                        },
+                        "text": {
+                            "type": "string",
+                            "description": "type 时填入的文本(先清空再输入)。"
+                        },
+                        "script": {
+                            "type": "string",
+                            "description": "eval 时执行的 JavaScript 表达式或函数体,返回值会被 JSON 序列化。"
+                        },
+                        "key": {
+                            "type": "string",
+                            "description": "press 时按下的键名,如 Enter / Tab / Escape / ArrowDown。"
+                        },
+                        "wait_ms": {
+                            "type": "integer",
+                            "description": "wait 时纯等待毫秒数(无 selector 时),范围 0-60000。"
+                        },
+                        "headless": {
+                            "type": "boolean",
+                            "description": "首次启动浏览器时是否无头模式。默认 true(后台跑);调试时可设 false 看真实窗口。仅首次生效。",
+                            "default": true
+                        },
+                        "screenshot_path": {
+                            "type": "string",
+                            "description": "screenshot 必填,截图保存路径(整页 full_page=True)。"
+                        }
+                    },
+                    "required": ["action"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "ocr_image",
+                "description": "从图片提取文字(支持 png/jpg/jpeg/webp/bmp/tif/tiff)。优先 pytesseract(Tesseract-OCR),可回退 rapidocr-onnxruntime(无系统 tesseract 也可用)。适合验证 UI 文案、读取截图里的文字、扫描件数字化等。注意: Tesseract 语言包需单独安装(中英文混合推荐 lang=\"eng+chi_sim\");rapidocr 首次使用会自动下载模型。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {
+                            "type": "string",
+                            "description": "图片文件绝对或相对路径。"
+                        },
+                        "lang": {
+                            "type": "string",
+                            "description": "Tesseract 语言代码,如 eng / chi_sim / eng+chi_sim,默认 eng。",
+                            "default": "eng"
+                        },
+                        "engine": {
+                            "type": "string",
+                            "enum": ["auto", "tesseract", "rapidocr"],
+                            "description": "OCR 引擎选择: auto(先 tesseract 再 rapidocr,默认) / tesseract(只用 Tesseract) / rapidocr(只用 RapidOCR)。",
+                            "default": "auto"
+                        }
+                    },
+                    "required": ["path"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "git_ops",
+                "description": "结构化 Git 操作(白名单 + 危险拦截),避免通过 bash 拼命令时参数转义出错。action: status / diff / log / branch / checkout / add / commit / pull / push / stash / show / remote。危险操作(默认禁止 --force/-f/--force-with-lease 的 push)会被拦截。timeout 默认 60s,上限 300s。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": ["status", "diff", "log", "branch", "checkout", "add", "commit", "pull", "push", "stash", "show", "remote"],
+                            "description": "Git 子操作类型。"
+                        },
+                        "path": {
+                            "type": "string",
+                            "description": "工作目录(仓库根),默认 \".\"。"
+                        },
+                        "message": {
+                            "type": "string",
+                            "description": "commit 信息(commit 必填);stash push 时作为 -m。"
+                        },
+                        "files": {
+                            "type": "array",
+                            "description": "add 时可选,指定要 add 的文件路径列表(不传则 -A 全量)。",
+                            "items": {"type": "string"}
+                        },
+                        "ref": {
+                            "type": "string",
+                            "description": "log/show 后接的引用(rev/commit/分支);checkout 接分支名或 commit;branch 接新分支名表示创建;push/pull 时接 remote/branch 参数;stash 时接子命令 push/pop/list/drop/show(默认 list)。"
+                        },
+                        "staged": {
+                            "type": "boolean",
+                            "description": "diff 时若为 true,看已暂存(--cached)而非工作区。默认 false。",
+                            "default": false
+                        },
+                        "max_count": {
+                            "type": "integer",
+                            "description": "log 时最多返回多少条,默认 20,上限 100。",
+                            "default": 20
+                        },
+                        "timeout": {
+                            "type": "integer",
+                            "description": "git 命令超时秒数,默认 60,上限 300。",
+                            "default": 60
+                        }
+                    },
+                    "required": ["action"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "create_timer",
+                "description": "注册一次性后台定时器,到期后 Agent 会用预设 prompt 主动唤醒当前会话,继续对话(适合\"X 分钟后提醒我做 Y\")。delay_seconds 是延迟秒数;prompt 是定时器触发时发送给 Agent 的提示词,Agent 据此继续回答用户(通常用 ask_user_question 把决策抛回用户)。返回定时器 ID(可用于后续追踪/取消)。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "delay_seconds": {
+                            "type": "number",
+                            "description": "延迟秒数(可小数,精确到亚秒)。"
+                        },
+                        "prompt": {
+                            "type": "string",
+                            "description": "定时器触发时唤醒 Agent 用的提示词,应明确说明要继续做什么/问用户什么。"
+                        }
+                    },
+                    "required": ["delay_seconds", "prompt"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "send_notification",
+                "description": "向 Windows 系统发送 Apple 风格的圆角半透明 Toast 桌面通知(右下角弹出,10s 后自动淡出,点击关闭)。通过 PowerShell + WinForms 渲染,完全在后台线程执行不阻塞 Agent。适合\"任务完成提醒\"、\"重要事件提示\"等场景。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "title": {
+                            "type": "string",
+                            "description": "通知标题(粗体,首行)。"
+                        },
+                        "message": {
+                            "type": "string",
+                            "description": "通知正文(详细描述)。"
+                        }
+                    },
+                    "required": ["title", "message"]
+                }
+            }
+        }
+    ]
+}

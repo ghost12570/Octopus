@@ -1,0 +1,483 @@
+{
+    "model_select": "Antigravity/gemini-3.7-flash-tiered",
+    "permission_mode": "super",
+    "ui": {
+        "tool_result_max_lines": 10
+    },
+    "deepseek-v4-flash": {
+        "ModelID": "deepseek-v4-flash",
+        "provider": "Deepseek",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "anthropic",
+        "capabilities": {
+            "context_tokens": 1024000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": true,
+            "reasoning_effort": "auto"
+        }
+    },
+    "deepseek-v4-pro": {
+        "ModelID": "deepseek-v4-pro",
+        "provider": "Deepseek",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "anthropic",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": true,
+            "reasoning_effort": "auto"
+        }
+    },
+    "dots-studio/dots-3-note-preview:free": {
+        "ModelID": "dots-studio/dots-3-note-preview:free",
+        "provider": "Openrouter",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 512000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "openrouter/free": {
+        "ModelID": "openrouter/free",
+        "provider": "Openrouter",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "GLM-5.3": {
+        "ModelID": "GLM-5.3",
+        "provider": "VolAgentPlan",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "anthropic",
+        "capabilities": {
+            "context_tokens": 1024000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "glm-5-3-flash": {
+        "ModelID": "glm-5-3-flash",
+        "provider": "Volcengine",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "Volcengine/deepseek-v4-pro": {
+        "ModelID": "deepseek-v4-pro",
+        "provider": "Volcengine",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "Volcengine/deepseek-v4-flash": {
+        "ModelID": "deepseek-v4-flash",
+        "provider": "Volcengine",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "doubao-seed-2.0-mini": {
+        "ModelID": "doubao-seed-2.0-mini",
+        "provider": "Volcengine",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "deepseek-reasoner": {
+        "ModelID": "deepseek-reasoner",
+        "provider": "Web2API",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "deepseek-vision": {
+        "ModelID": "deepseek-vision",
+        "provider": "Web2API",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "gemini-2.5-flash": {
+        "ModelID": "gemini-2.5-flash",
+        "provider": "Web2API",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "mimo-v2.5": {
+        "ModelID": "mimo-v2.5",
+        "provider": "Web2API",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "mimo-v2.5-pro": {
+        "ModelID": "mimo-v2.5-pro",
+        "provider": "Web2API",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "grok-3-fast": {
+        "ModelID": "grok-3-fast",
+        "provider": "Web2API",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "grok-4-heavy": {
+        "ModelID": "grok-4-heavy",
+        "provider": "Web2API",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "gemini-2.5-pro": {
+        "ModelID": "gemini-2.5-pro",
+        "provider": "Web2API",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "glm-5.3": {
+        "ModelID": "glm-5.3",
+        "provider": "Volcengine",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "ModelID": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "provider": "Openrouter",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 512000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "nvidia/nemotron-3-super-120b-a12b:free": {
+        "ModelID": "nvidia/nemotron-3-super-120b-a12b:free",
+        "provider": "Openrouter",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 512000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "nemotron-3-ultra-free": {
+        "ModelID": "nemotron-3-ultra-free",
+        "provider": "OpenCode",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "laguna-s-2.1-free": {
+        "ModelID": "laguna-s-2.1-free",
+        "provider": "OpenCode",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 128000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "VolAgentPlan/deepseek-v4-flash": {
+        "ModelID": "deepseek-v4-flash",
+        "provider": "VolAgentPlan",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "anthropic",
+        "capabilities": {
+            "context_tokens": 1024000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "kimi-k3": {
+        "ModelID": "kimi-k3",
+        "provider": "VolAgentPlan",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "anthropic",
+        "capabilities": {
+            "context_tokens": 1024000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "VolAgentPlan/deepseek-v4-pro": {
+        "ModelID": "deepseek-v4-pro",
+        "provider": "VolAgentPlan",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "anthropic",
+        "capabilities": {
+            "context_tokens": 1024000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "minimax/minimax-m3:free": {
+        "ModelID": "minimax/minimax-m3:free",
+        "provider": "Openrouter",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 512000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "qwen/qwen3.7-flash": {
+        "ModelID": "qwen/qwen3.7-flash",
+        "provider": "Openrouter",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 512000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "glm-5.3-flash": {
+        "ModelID": "glm-5.3-flash",
+        "provider": "GLM",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 512000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "deepseek/deepseek-v4-flash-0731": {
+        "ModelID": "deepseek/deepseek-v4-flash-0731",
+        "provider": "Openrouter",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 512000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "poolside/laguna-s-2.1:free": {
+        "ModelID": "poolside/laguna-s-2.1:free",
+        "provider": "Openrouter",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 512000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "Workbuddy/hy4-preview": {
+        "ModelID": "Workbuddy/hy4-preview",
+        "provider": "Openrouter",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 512000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "hy3-free": {
+        "ModelID": "hy3-free",
+        "provider": "OpenCode",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 512000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "Antigravity/gemini-3.6-flash-high": {
+        "ModelID": "Antigravity/gemini-3.6-flash-high",
+        "provider": "OpenCode",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 512000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    },
+    "Antigravity/gemini-3.7-flash-tiered": {
+        "ModelID": "Antigravity/gemini-3.7-flash-tiered",
+        "provider": "OpenCode",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "api_key": "sk-router",
+        "upstream_format": "openai",
+        "capabilities": {
+            "context_tokens": 512000,
+            "max_output_tokens": 8192,
+            "supports_vision": false,
+            "supports_input_cache": false,
+            "reasoning_effort": "auto"
+        }
+    }
+}

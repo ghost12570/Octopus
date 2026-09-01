@@ -1,0 +1,65 @@
+# ===== Python =====
+# 字节码缓存目录
+__pycache__/
+*.py[cod]
+*$py.class
+# 打包元数据
+*.egg-info/
+# 虚拟环境
+venv/
+.venv/
+env/
+ENV/
+
+# ===== IDE / 编辑器 =====
+# VSCode
+.vscode/
+# PyCharm
+.idea/
+# 其他编辑器
+*.swp
+*.swo
+
+# ===== 项目专属 =====
+# Claude Code 工作目录(本地配置/会话,不该上传)
+.claude/
+# 对话历史(可能含敏感内容)
+history/
+# 运行时 debug 日志
+log/*.log
+!log/.gitkeep
+# 二进制构建产物
+bin/
+# 压缩包备份
+*.rar
+*.zip
+*.7z
+*.tar.gz
+
+# ===== 临时/测试文件 =====
+# 运行时截图输出
+screenshots/
+# 剪贴板粘贴截图等运行时临时文件
+tmp/
+# 临时文本
+a.txt
+b.txt
+# drawio 自动备份
+*.bkp
+*.dtmp
+._*
+# 本地演示脚本
+test.py
+# 测试沙箱与样例文件
+agent_test_sandbox.txt
+test_agent_file.txt
+test_file.txt
+
+# ===== 密钥与配置(按需启用) =====
+# 如以后 config.json 里写了真实 api_key,取消下面注释以防泄露
+# config.json
+.env
+*.key
+
+# 外部工具工作目录(本机产生,不该上传)
+.workbuddy/
